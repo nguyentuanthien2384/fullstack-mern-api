@@ -1,0 +1,44 @@
+/**
+ * Updated by trungquandev.com's author on August 17 2023
+ * YouTube: https://youtube.com/@trungquandev
+ * "A bit of fragrance clings to the hand that gives flowers!"
+ */
+import 'dotenv/config'
+
+const required = [
+  'MONGODB_URI', 'DATABASE_NAME',
+  'ACCESS_TOKEN_SECRET_SIGNATURE', 'ACCESS_TOKEN_LIFE',
+  'REFRESH_TOKEN_SECRET_SIGNATURE', 'REFRESH_TOKEN_LIFE'
+]
+const missing = required.filter(key => !process.env[key]?.trim())
+if (missing.length) {
+  throw new Error(`Thiếu cấu hình ${missing.join(', ')}. Chạy yarn setup nếu chưa có .env.`)
+}
+
+export const env = {
+  MONGODB_URI: process.env.MONGODB_URI,
+  DATABASE_NAME: process.env.DATABASE_NAME,
+
+  LOCAL_DEV_APP_HOST: process.env.LOCAL_DEV_APP_HOST || 'localhost',
+  LOCAL_DEV_APP_PORT: process.env.LOCAL_DEV_APP_PORT || 8017,
+  PORT: process.env.PORT || 8017,
+
+  BUILD_MODE: process.env.BUILD_MODE,
+
+  WEBSITE_DOMAIN_DEVELOPMENT: process.env.WEBSITE_DOMAIN_DEVELOPMENT,
+  WEBSITE_DOMAIN_PRODUCTION: process.env.WEBSITE_DOMAIN_PRODUCTION,
+
+  BREVO_API_KEY: process.env.BREVO_API_KEY,
+  ADMIN_EMAIL_ADDRESS: process.env.ADMIN_EMAIL_ADDRESS,
+  ADMIN_EMAIL_NAME: process.env.ADMIN_EMAIL_NAME,
+
+  ACCESS_TOKEN_SECRET_SIGNATURE: process.env.ACCESS_TOKEN_SECRET_SIGNATURE,
+  ACCESS_TOKEN_LIFE: process.env.ACCESS_TOKEN_LIFE,
+
+  REFRESH_TOKEN_SECRET_SIGNATURE: process.env.REFRESH_TOKEN_SECRET_SIGNATURE,
+  REFRESH_TOKEN_LIFE: process.env.REFRESH_TOKEN_LIFE,
+
+  CLOUDINARY_CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME,
+  CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY,
+  CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET
+}

@@ -9,6 +9,7 @@
     "node": ">=18.x"
   },
   "scripts": {
+    "setup": "node scripts/setup-env.cjs",
     "lint": "eslint src --ext js --report-unused-disable-directives --max-warnings 0",
     "clean": "node -e \"require('node:fs').rmSync('build', { recursive: true, force: true })\"",
     "build-babel": "babel ./src -d ./build/src",
