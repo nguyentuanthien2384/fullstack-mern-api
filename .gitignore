@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# Local configuration
+.env
+.env.*
+!.env.example
+
+# Generated files
+/build/
+/coverage/
+
+# OS files and logs
+.DS_Store
+Thumbs.db
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
