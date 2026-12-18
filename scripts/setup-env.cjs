@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 const { randomBytes } = require('node:crypto')
 const { readFileSync, writeFileSync } = require('node:fs')
 const { join } = require('node:path')

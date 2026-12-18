@@ -10,7 +10,8 @@
   },
   "scripts": {
     "setup": "node scripts/setup-env.cjs",
-    "lint": "eslint src --ext js --report-unused-disable-directives --max-warnings 0",
+    "lint": "eslint src scripts test --ext .js,.cjs --report-unused-disable-directives --max-warnings 0",
+    "test": "yarn build && node --test test/api.test.cjs",
     "clean": "node -e \"require('node:fs').rmSync('build', { recursive: true, force: true })\"",
     "build-babel": "babel ./src -d ./build/src",
     "build": "yarn clean && yarn build-babel",
