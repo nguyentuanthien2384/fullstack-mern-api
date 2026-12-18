@@ -18,6 +18,12 @@ const createNew = async (reqBody) => {
       throw new ApiError(StatusCodes.CONFLICT, 'Email already exists!')
     }
 
+    // Khi phát triển không có Brevo, lấy verifyToken trong MongoDB để gọi /users/verify.
+    const verifyLocally = env.BUILD_MODE === 'dev' && !env.BREVO_API_KEY
+    if (!verifyLocally && (!env.BREVO_API_KEY || !env.ADMIN_EMAIL_ADDRESS || !WEBSITE_DOMAIN)) {
+      throw new ApiError(StatusCodes.SERVICE_UNAVAILABLE, 'Email verification is not configured.')
+    }
+
     // Tạo data để lưu vào Database
     // nameFromEmail: nếu email là trungquandev@gmail.com thì sẽ lấy được "trungquandev"
     const nameFromEmail = reqBody.email.split('@')[0]
@@ -26,7 +32,6 @@ const createNew = async (reqBody) => {
       password: bcryptjs.hashSync(reqBody.password, 8), // Tham số thứ hai là độ phức tạp, giá trị càng cao thì băm càng lâu
       username: nameFromEmail,
       displayName: nameFromEmail, // mặc định để giống username khi user đăng ký mới, về sau làm tính năng update cho user
-      // isActive: true, // Mặc định bên userModel khi không khai báo sẽ là false, để true ở đây trong trường hợp bạn không muốn gửi mail xác nhận tài khoản hoặc gặp lỗi trong quá trình tạo tài khoản Brevo. Và nhớ comment dòng code số 50 sendEmail phía dưới lại.
       verifyToken: uuidv4()
     }
 
@@ -34,20 +39,16 @@ const createNew = async (reqBody) => {
     const createdUser = await userModel.createNew(newUser)
     const getNewUser = await userModel.findOneById(createdUser.insertedId)
 
-    // Gửi email cho người dùng xác thực tài khoản (buổi sau...)
-    const verificationLink = `${WEBSITE_DOMAIN}/account/verification?email=${getNewUser.email}&token=${getNewUser.verifyToken}`
-    const customSubject = 'Trello MERN Stack Advanced: Please verify your email before using our services!'
-    const htmlContent = `
-      <h3>Here is your verification link:</h3>
-      <h3>${verificationLink}</h3>
-      <h3>Sincerely,<br/> - Trungquandev - Một Lập Trình Viên - </h3>
-    `
-    // Gọi tới cái Provider gửi mail
-    /**
-     * Update kiến thức: Brevo mới update vụ Whitelist IP tương tự MongoDB Atlas, nếu bạn không gửi được mail thì cần phải config 0.0.0.0 hoặc uncheck cái review IP Address trong dashboard là được nhé.
-     * https://app.brevo.com/security/authorised_ips
-     */
-    await BrevoProvider.sendEmail(getNewUser.email, customSubject, htmlContent)
+    if (!verifyLocally) {
+      const verificationLink = new URL('/account/verification', WEBSITE_DOMAIN)
+      verificationLink.searchParams.set('email', getNewUser.email)
+      verificationLink.searchParams.set('token', getNewUser.verifyToken)
+      await BrevoProvider.sendEmail(
+        getNewUser.email,
+        'Xác minh tài khoản Trello',
+        `<a href="${verificationLink}">Xác minh địa chỉ email của bạn</a>`
+      )
+    }
 
     // return trả về dữ liệu cho phía Controller
     return pickUser(getNewUser)
